@@ -1,0 +1,22 @@
+name: Security Gate
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Batalkan run lama pada PR/branch yang sama jika ada push baru
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  gate:
+    # Lewati eksekusi jika PR masih berstatus draft
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    uses: raas95/security-hub/.github/workflows/security-gate.yml@main
+    secrets: inherit
